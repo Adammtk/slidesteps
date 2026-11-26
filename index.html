@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PowerPoint to PDF with Animations, Free | SlideSteps</title>
+<meta name="author" content="Adam Motlak">
+<link rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/">
+<meta name="description" content="Convert PowerPoint to PDF without losing animated content. Every animation step gets its own page, so nothing is hidden under something else. Free, no sign-up, and your file never leaves your device.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SlideSteps","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Adam Motlak"},"description":"Converts animated PowerPoint slides to PDF with one page per animation step."}</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: four tabs. On Convert, the tool sits left; on the right one overprinted slide
+     fans out along three arrows into three clean pages; the result panel and
+     How it works follow. The other tabs are single reading columns.
+     Magenta is the one action colour; teal, blue and rose belong to the demo slide. */
+  --paper: #F0F2F4;
+  --surface: #FFFFFF;
+  --ink: #12141A;
+  --muted: #586070;
+  --line: #D2D6DD;
+  --accent: #C81852;
+  --accent-ink: #FFFFFF;
+  --yellow: #E9AE00;
+  --good: #17754F;
+  --slide: #FFFFFF;
+  --slide-ink: #12141A;
+  --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1115; --surface: #181B21; --ink: #ECEEF2; --muted: #9CA3B1; --line: #2B303A;
+    --accent: #FF5C93; --accent-ink: #1B0610; --yellow: #FFD23F; --good: #52C79E;
+    --slide: #F3F4F6; --slide-ink: #12141A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1115; --surface: #181B21; --ink: #ECEEF2; --muted: #9CA3B1; --line: #2B303A;
+  --accent: #FF5C93; --accent-ink: #1B0610; --yellow: #FFD23F; --good: #52C79E;
+  --slide: #F3F4F6; --slide-ink: #12141A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.55 var(--body); }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+p { margin: 0; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+/* top bar and tabs */
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px 24px; padding: 20px 0 0; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.mark { font: 800 22px/1 var(--display); letter-spacing: -0.03em; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; padding-bottom: 16px; }
+.mark i { display: inline-block; width: 22px; height: 16px; position: relative; }
+.mark i::before, .mark i::after, .mark i span { content: ""; position: absolute; width: 14px; height: 10px; border: 2px solid var(--ink); background: var(--paper); border-radius: 2px; }
+.mark i::before { left: 0; top: 0; }
+.mark i span { left: 4px; top: 3px; border-color: var(--accent); }
+.mark i::after { left: 8px; top: 6px; }
+.tabs { display: flex; gap: 4px 26px; font-size: 16px; flex-wrap: wrap; }
+.tabs a { text-decoration: none; color: var(--muted); padding: 4px 0 14px; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+
+/* convert tab: hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 56px; align-items: start; padding: 44px 0 56px; }
+.hero h1 { font-size: clamp(38px, 5.2vw, 66px); line-height: 0.98; font-weight: 800; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.lede { margin-top: 22px; font-size: 19px; color: var(--muted); max-width: 34em; }
+
+.tool { margin-top: 30px; display: grid; gap: 16px; }
+.drop { display: grid; gap: 6px; justify-items: start; padding: 26px 24px; cursor: pointer; background: var(--surface); border: 2px dashed var(--line); border-radius: 14px; transition: border-color .15s, transform .15s; }
+.drop:hover, .drop.over { border-color: var(--accent); }
+.drop.over { transform: scale(1.01); }
+.drop strong { font: 700 22px/1.2 var(--display); letter-spacing: -0.01em; }
+.drop span { color: var(--muted); font-size: 15px; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.drop:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+.drop .pick { margin-top: 8px; display: inline-block; background: var(--accent); color: var(--accent-ink); font: 600 16px/1 var(--body); padding: 13px 20px; border-radius: 999px; }
+
+fieldset.modes { border: 0; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+fieldset.modes legend { padding: 0; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.mode { display: block; position: relative; padding: 14px 16px 14px 44px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.mode input { position: absolute; left: 16px; top: 17px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.mode b { display: block; font-weight: 600; }
+.mode small { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; margin-top: 2px; }
+.mode:has(input:checked) { border-color: var(--ink); }
+.ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 15px; }
+.ticks li { display: inline-flex; align-items: center; gap: 8px; }
+.ticks li::before { content: ""; width: 18px; height: 18px; border-radius: 50%; flex: none; background: var(--good) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><path d='M5 9.5l2.6 2.5L13 6.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / 18px no-repeat; }
+.why { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.why div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 6px; align-content: start; }
+.why h3 { font-size: 19px; }
+.why p { font-size: 15px; color: var(--muted); }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linklike:hover { color: var(--accent); }
+.error { background: var(--surface); border: 1.5px solid var(--accent); border-radius: 12px; padding: 14px 16px; font-size: 16px; }
+.busy { font-size: 15px; color: var(--muted); }
+
+/* the explainer: one overprinted slide, three arrows, three clean pages */
+.explainer { display: grid; gap: 10px; }
+.plate-label { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.plate-label b { color: var(--ink); font-weight: 600; }
+.mini {
+  background: var(--slide); color: var(--slide-ink); border-radius: 8px; aspect-ratio: 4 / 3; position: relative; overflow: hidden;
+  box-shadow: 0 1px 0 rgba(0,0,0,.06), 0 12px 30px -18px rgba(0,0,0,.45); border: 1px solid rgba(18,20,26,.12);
+  container-type: inline-size;
+}
+.mini .t { position: absolute; left: 8%; top: 8%; right: 8%; font: 700 5.2cqw/1.1 var(--display); letter-spacing: -0.02em; }
+.mini .dots { position: absolute; left: 8%; top: 30%; display: flex; gap: 5cqw; }
+.mini .dots span { width: 12cqw; height: 12cqw; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 700 5.5cqw/1 var(--display); }
+.mini .dots span:nth-child(1) { background: #0F766E; } .mini .dots span:nth-child(2) { background: #1F4ED8; } .mini .dots span:nth-child(3) { background: #BE185D; }
+.mini .cap { position: absolute; left: 8%; right: 8%; top: 56%; height: 30%; border-radius: 2cqw; display: grid; place-items: center; text-align: center; padding: 0 4cqw; font: 500 4.6cqw/1.25 var(--body); background: #E8ECF4; }
+.before .cap { mix-blend-mode: multiply; font-weight: 600; }
+.before .cap.c1 { color: #0F766E; background: rgba(15,118,110,.16); transform: translate(-0.8cqw, -0.8cqw); }
+.before .cap.c2 { color: #1F4ED8; background: rgba(31,78,216,.14); }
+.before .cap.c3 { color: #BE185D; background: rgba(190,24,93,.14); transform: translate(0.8cqw, 0.8cqw); }
+.fan { display: block; width: 100%; height: auto; margin: 2px 0; }
+.fan path { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.fan .a1 { stroke: #0F766E; } .fan .a2 { stroke: #1F4ED8; } .fan .a3 { stroke: #BE185D; }
+.after { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.after .mini:nth-child(1) { border-top: 4px solid #0F766E; }
+.after .mini:nth-child(1) .cap { color: #0F766E; font-weight: 600; }
+.after .mini:nth-child(2) { border-top: 4px solid #1F4ED8; }
+.after .mini:nth-child(2) .cap { color: #1F4ED8; font-weight: 600; }
+.after .mini:nth-child(3) { border-top: 4px solid #BE185D; }
+.after .mini:nth-child(3) .cap { color: #BE185D; font-weight: 600; }
+/* playing: each caption leaves the stack, travels down its arrow and lands on its own page */
+.explainer.anim .fan path { stroke-dasharray: 160; stroke-dashoffset: 160; }
+.explainer.anim .after .cap { opacity: 0; transform: translateY(-60%); }
+.explainer.anim .before .cap { transition: opacity .35s ease, transform .35s ease; }
+.explainer.anim .fan path { transition: stroke-dashoffset .7s ease; }
+.explainer.anim .after .cap { transition: opacity .45s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+.explainer.anim .after .mini { transition: box-shadow .4s; }
+.explainer[data-show] .before .cap { opacity: 0; }
+.explainer[data-show="1"] .before .c1, .explainer[data-show="2"] .before .c2, .explainer[data-show="3"] .before .c3 { opacity: 1; transform: none; mix-blend-mode: normal; background: #E8ECF4; }
+.explainer.anim.s1 .a1, .explainer.anim.s2 .a2, .explainer.anim.s3 .a3 { stroke-dashoffset: 0; }
+.explainer.anim.s1 .after .mini:nth-child(1) .cap, .explainer.anim.s2 .after .mini:nth-child(2) .cap, .explainer.anim.s3 .after .mini:nth-child(3) .cap { opacity: 1; transform: none; }
+.explainer.anim.s1 .a1 { transition-delay: .2s; } .explainer.anim.s1 .after .mini:nth-child(1) .cap { transition-delay: .7s; }
+.explainer.anim.s2 .a2 { transition-delay: .2s; } .explainer.anim.s2 .after .mini:nth-child(2) .cap { transition-delay: .7s; }
+.explainer.anim.s3 .a3 { transition-delay: .2s; } .explainer.anim.s3 .after .mini:nth-child(3) .cap { transition-delay: .7s; }
+.after .mini b.pg { position: absolute; right: 5%; bottom: 4%; font: 600 5cqw/1 var(--body); color: #586070; font-variant-numeric: tabular-nums; }
+.after-label { margin-top: 4px; }
+
+/* result */
+.result { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px; display: grid; gap: 22px; margin-bottom: 64px; }
+.result-head { display: flex; gap: 16px 28px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+.result-head h2 { font-size: 30px; line-height: 1.05; }
+.file { color: var(--muted); font-size: 15px; margin-top: 6px; overflow-wrap: anywhere; }
+.tiles { display: flex; gap: 28px; flex-wrap: wrap; }
+.tile b { display: block; font: 800 40px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.tile span { font-size: 14px; color: var(--muted); }
+.tile.hot b { color: var(--accent); }
+.verdict { font-size: 18px; max-width: 46em; }
+.rows { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 420px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; min-width: 520px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; background: var(--paper); position: sticky; top: 0; }
+tr:last-child td { border-bottom: 0; }
+td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.pill.split { background: var(--accent); color: var(--accent-ink); }
+.pill.kept { border: 1.5px solid var(--line); color: var(--muted); }
+.pill.cleaned { border: 1.5px solid var(--good); color: var(--good); }
+.pickline { font-size: 15px; color: var(--muted); }
+.pickline .linklike { margin-left: 10px; font-size: 15px; }
+td input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pill.skipped { border: 1.5px dashed var(--line); color: var(--muted); }
+.heads-up { font-size: 15px; color: var(--muted); border-left: 3px solid var(--yellow); padding-left: 12px; }
+
+.get { border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 14px; }
+.get h3 { font-size: 22px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.choice { border: 1.5px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 10px; align-content: start; justify-items: start; }
+.choice p { font-size: 15px; color: var(--muted); }
+.btn { appearance: none; border: 0; cursor: pointer; background: var(--accent); color: var(--accent-ink); font: 600 17px/1 var(--body); padding: 15px 22px; border-radius: 999px; }
+.btn.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn:hover { filter: brightness(1.08); }
+.btn.alt:hover { background: var(--ink); color: var(--paper); filter: none; }
+.btn[disabled] { opacity: .5; cursor: default; }
+.status { font-size: 15px; color: var(--muted); min-height: 1.5em; }
+.meter { width: 100%; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+.result details { font-size: 15px; border: 0; padding: 0; }
+.result details ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 28px; }
+.result details li b { display: block; font-weight: 600; }
+.result details li span { color: var(--muted); }
+
+/* reading sections */
+.band { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px 40px; padding: 48px 0; border-top: 1px solid var(--line); }
+.band > h2 { font-size: 26px; line-height: 1.1; }
+.col { display: grid; gap: 18px; max-width: 44em; }
+.steps { counter-reset: s; display: grid; gap: 20px; padding: 0; margin: 0; list-style: none; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 14px; }
+.steps li::before { content: counter(s); font: 800 30px/1 var(--display); color: var(--accent); font-variant-numeric: tabular-nums; }
+.steps b { font-weight: 600; }
+
+.page { padding: 48px 0 56px; display: grid; gap: 28px; }
+.page > h1 { font-size: clamp(34px, 4.4vw, 52px); line-height: 1; font-weight: 800; }
+.page .intro { font-size: 19px; color: var(--muted); max-width: 36em; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; max-width: 60em; }
+.two h2 { font-size: 20px; margin-bottom: 8px; }
+.two ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 16px; display: grid; gap: 6px; }
+.qa { max-width: 46em; }
+details { border-bottom: 1px solid var(--line); padding: 14px 0; }
+.qa details:first-of-type { border-top: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin-top: 8px; color: var(--muted); }
+.small { font-size: 15px; color: var(--muted); }
+
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
+
+@media (max-width: 900px) {
+  .why { grid-template-columns: 1fr 1fr; }
+  .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 28px; }
+  .band { grid-template-columns: 1fr; gap: 16px; padding: 36px 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  fieldset.modes, .two, .choices, .why { grid-template-columns: 1fr; }
+  .result { padding: 20px 16px; }
+  .tile b { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop, .meter i { transition: none; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="mark" href="#convert"><i><span></span></i>SlideSteps</a>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#convert" data-tab="convert">Convert</a>
+    <a href="#what-it-handles" data-tab="handles">What it handles</a>
+    <a href="#questions" data-tab="questions">Questions</a>
+    <a href="#privacy" data-tab="privacy">Privacy</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ===================== Convert ===================== -->
+<div data-view="convert">
+<section class="hero">
+  <div class="pitch">
+    <h1>Save animated slides as a PDF without <em>losing a layer</em>.</h1>
+    <p class="lede">When a slide builds up click by click, a PDF prints every layer at once and whatever sits underneath disappears. Drop in your .pptx and get every step on its own page, as a PDF or as a PowerPoint file.</p>
+
+    <div class="tool">
+      <label class="drop" id="drop" for="file">
+        <strong>Drop a PowerPoint file here</strong>
+        <span>.pptx files. Yours is read on your device and never uploaded.</span>
+        <span class="pick">Choose a file</span>
+        <input type="file" id="file" accept=".pptx,.pptm,.ppsx,application/vnd.openxmlformats-officedocument.presentationml.presentation">
+      </label>
+
+      <ul class="ticks" aria-label="Why SlideSteps">
+        <li>Free, no sign-up, no ads</li>
+        <li>Your file never leaves your device</li>
+        <li>No watermark</li>
+      </ul>
+
+      <fieldset class="modes">
+        <legend>How many pages do you want?</legend>
+        <label class="mode"><input type="radio" name="mode" id="mode-smart" value="smart" checked><b>Only where needed</b><small>Adds a page when something would be covered or removed. Bullet lists that just build stay on one page.</small></label>
+        <label class="mode"><input type="radio" name="mode" id="mode-every" value="every"><b>Every click</b><small>One page for each click, the way the slide show plays.</small></label>
+      </fieldset>
+
+      <p class="busy" id="busy" hidden role="status">Reading your slides…</p>
+      <p class="error" id="error" hidden role="alert"></p>
+    </div>
+  </div>
+
+  <div class="explainer" id="explainer" aria-label="Illustration: one slide with three captions in the same spot, as a PDF today, and the three pages SlideSteps makes from it">
+    <div class="plate-label"><b id="ex-top">Saved as a PDF today</b><span id="ex-top-note">1 page, captions printed over each other</span></div>
+    <div class="mini before" aria-hidden="true">
+      <div class="t">Three captions sharing one spot</div>
+      <div class="dots"><span>1</span><span>2</span><span>3</span></div>
+      <div class="cap c1">Step 1. Weigh the sample and record the mass.</div>
+      <div class="cap c2">Step 2. Heat it gently for ten minutes.</div>
+      <div class="cap c3">Step 3. Let it cool, then weigh it again.</div>
+    </div>
+    <svg class="fan" viewBox="0 0 300 46" aria-hidden="true">
+      <path class="a1" d="M138 3 C 110 14, 70 20, 52 38 M52 38 l1 -10 M52 38 l10 -3"/>
+      <path class="a2" d="M150 3 L150 40 M150 40 l-6 -8 M150 40 l6 -8"/>
+      <path class="a3" d="M162 3 C 190 14, 230 20, 248 38 M248 38 l-1 -10 M248 38 l-10 -3"/>
+    </svg>
+    <div class="after" aria-hidden="true">
+      <div class="mini"><div class="t">Three captions sharing one spot</div><div class="dots"><span>1</span><span>2</span><span>3</span></div><div class="cap">Step 1. Weigh the sample and record the mass.</div><b class="pg">1</b></div>
+      <div class="mini"><div class="t">Three captions sharing one spot</div><div class="dots"><span>1</span><span>2</span><span>3</span></div><div class="cap">Step 2. Heat it gently for ten minutes.</div><b class="pg">2</b></div>
+      <div class="mini"><div class="t">Three captions sharing one spot</div><div class="dots"><span>1</span><span>2</span><span>3</span></div><div class="cap">Step 3. Let it cool, then weigh it again.</div><b class="pg">3</b></div>
+    </div>
+    <div class="plate-label after-label"><b>After SlideSteps</b><span>3 pages, every caption readable</span></div>
+  </div>
+</section>
+
+<section class="result" id="result" hidden aria-live="polite">
+  <div class="result-head">
+    <div>
+      <h2 id="r-title">Result</h2>
+      <p class="file" id="r-file"></p>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b id="r-in">0</b><span>slides in</span></div>
+      <div class="tile hot"><b id="r-out">0</b><span>pages out</span></div>
+      <div class="tile"><b id="r-fixed">0</b><span id="r-fixed-label">slides that were losing content</span></div>
+    </div>
+  </div>
+  <p class="verdict" id="r-verdict"></p>
+  <p class="pickline" id="pickline" hidden>Untick a slide to leave it exactly as it is. <button type="button" class="linklike" id="pick-all">Tick all</button> <button type="button" class="linklike" id="pick-none">Untick all</button></p>
+  <div class="rows" id="r-rows-box"><table>
+    <thead><tr><th scope="col">Split</th><th scope="col">Slide</th><th scope="col">Title</th><th scope="col">Clicks</th><th scope="col">Pages</th><th scope="col">What happened</th></tr></thead>
+    <tbody id="r-rows"></tbody>
+  </table></div>
+  <p class="heads-up" id="r-headsup" hidden></p>
+
+  <div class="get">
+    <h3>Download it</h3>
+    <div class="choices">
+      <div class="choice">
+        <button type="button" class="btn" id="save-pdf">Download PDF</button>
+        <p>Ready to share or print. Your browser draws the pages, so text can look a little different from PowerPoint (fonts, alignment, line breaks) and cannot be selected.</p>
+      </div>
+      <div class="choice" id="pptx-choice">
+        <button type="button" class="btn alt" id="save-pptx">Download PowerPoint file</button>
+        <p>An exact, editable .pptx with one slide per step. Use it to make changes, or to save the PDF from PowerPoint yourself.</p>
+      </div>
+    </div>
+    <div class="meter" id="meter" hidden><i id="meter-bar"></i></div>
+    <p class="status" id="save-status" role="status"></p>
+    <details>
+      <summary>Saving the PowerPoint file as a PDF yourself</summary>
+      <ul>
+        <li><b>PowerPoint</b><span>Open the file, then File, Export, PDF.</span></li>
+        <li><b>PowerPoint for the web</b><span>Upload it to OneDrive, then File, Export, Download as PDF.</span></li>
+        <li><b>Google Slides</b><span>Upload it to Drive, open it in Slides, then File, Download, PDF.</span></li>
+        <li><b>Keynote</b><span>Open the file, then File, Export To, PDF.</span></li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <h2>Why not a normal converter?</h2>
+  <div class="col" style="max-width:none">
+    <div class="why">
+      <div><h3>Other converters drop animations</h3><p>Standard PowerPoint to PDF tools print each slide once, with every animated layer stacked on top. Whatever sits underneath is lost.</p></div>
+      <div><h3>Every step, readable</h3><p>SlideSteps gives each step that matters its own page, so answers, captions and pictures that took turns on screen all stay visible.</p></div>
+      <div><h3>You stay in control</h3><p>Choose every click or only where needed, untick slides you want left alone, and download a PDF or an editable PowerPoint file.</p></div>
+      <div><h3>Private by design</h3><p>Your deck is read and rewritten inside your browser. There is no server receiving files, so nothing is stored anywhere.</p></div>
+      <div><h3>Works on any computer</h3><p>No add-in or install. It runs in Chrome, Edge, Firefox and Safari on Windows, Mac, Linux and Chromebooks.</p></div>
+      <div><h3>Free to use</h3><p>No account, no watermark, no daily limit and no ads.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <h2>How it works</h2>
+  <div class="col">
+    <ol class="steps">
+      <li><p><b>You choose a .pptx.</b> It opens in this browser tab. Nothing is sent to a server.</p></li>
+      <li><p><b>SlideSteps reads the animation order.</b> It works out what is on screen after each click: what has appeared, what has left, and what is now covered.</p></li>
+      <li><p><b>Each step that matters becomes its own page.</b> Anything not yet shown is left off; anything that has exited is removed.</p></li>
+      <li><p><b>You download the result</b> as a PDF, or as a PowerPoint file you can still edit.</p></li>
+    </ol>
+  </div>
+</section>
+
+</div>
+
+<!-- ===================== What it handles ===================== -->
+<section class="page" data-view="handles" hidden>
+  <h1>What it handles</h1>
+  <p class="intro">SlideSteps follows the animations that make things appear and disappear. Those are the ones that cause content to be covered in a PDF.</p>
+  <div class="two">
+    <div>
+      <h2>Works today</h2>
+      <ul>
+        <li>Shapes, pictures, tables and groups that appear or disappear</li>
+        <li>Text that builds one paragraph at a time</li>
+        <li>Hide on next click</li>
+        <li>Animations that start on their own when the slide opens</li>
+        <li>Speaker notes, kept on the first page of each split slide</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Not replayed yet</h2>
+      <ul>
+        <li>Motion paths: shapes stay where the editor shows them</li>
+        <li>Emphasis effects such as colour or size changes</li>
+        <li>Animations that wait for a click on a specific shape</li>
+        <li>Charts and SmartArt that build piece by piece appear whole</li>
+        <li>Older .ppt files: save them as .pptx first</li>
+      </ul>
+    </div>
+    <div>
+      <h2>About the PDF</h2>
+      <ul>
+        <li>Each page is a picture of the slide, 1920 pixels wide</li>
+        <li>Fonts your device does not have are swapped for similar ones</li>
+        <li>Text alignment and line breaks can differ slightly from PowerPoint</li>
+        <li>Text cannot be selected or searched</li>
+        <li>Unusual effects, such as 3D, may be drawn more simply</li>
+      </ul>
+    </div>
+    <div>
+      <h2>About the PowerPoint file</h2>
+      <ul>
+        <li>Nothing is redrawn: fonts, pictures and layout are untouched</li>
+        <li>Every page is a normal slide you can edit or delete</li>
+        <li>Slides after a split move down, so automatic slide numbers on later pages go up</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== Questions ===================== -->
+<section class="page" data-view="questions" hidden>
+  <h1>Questions</h1>
+  <div class="qa">
+    <details><summary>Is my presentation uploaded anywhere?</summary><p>No. The file is opened and rewritten by code running in your browser tab. It never leaves your device, which also means it works for decks you are not allowed to share.</p></details>
+    <details><summary>Should I download the PDF or the PowerPoint file?</summary><p>The PDF is the quick route: one click and it is ready to share. Your browser draws the pages, so a font it does not have gets swapped, and now and then a line breaks or lines up differently. If the pages need to match PowerPoint exactly, or you want text that can be selected, download the PowerPoint file and save it as a PDF from PowerPoint, Google Slides or Keynote.</p></details>
+    <details><summary>What is the difference between the two page options?</summary><p>Every click gives one page per click, like stepping through the slide show. Only where needed looks at where shapes sit and adds a page when a later step would cover or remove something you could read before, so a slide with five bullets building in stays one page.</p></details>
+    <details><summary>Can I choose which slides get split?</summary><p>Yes. After your deck is read, each slide that would change has a tick box. Untick one and it is left exactly as it was.</p></details>
+    <details><summary>Does it change my original file?</summary><p>No. You download new files ending in -steps. Your original stays as it was.</p></details>
+    <details><summary>Which files can I use?</summary><p>.pptx files from PowerPoint. Files exported as .pptx from Keynote or Google Slides use the same format, though they have had less testing. Password-protected files and the older .ppt format need to be saved as a regular .pptx first.</p></details>
+    <details><summary>Can I still edit the result?</summary><p>The PowerPoint file, yes. Every page is a normal slide with real text and shapes, so you can fix a typo or delete a page you do not need. The PDF is made of page pictures and cannot be edited.</p></details>
+    <details><summary>Why does making the PDF take a moment?</summary><p>Each page is drawn and saved one at a time on your device. A typical deck takes a few seconds. Very large decks can take a minute.</p></details>
+  </div>
+</section>
+
+<!-- ===================== Privacy ===================== -->
+<section class="page" data-view="privacy" hidden>
+  <h1>Privacy</h1>
+  <div class="col">
+    <p>Your presentations stay on your device. SlideSteps reads them, rewrites them and draws the PDF inside your browser, and has no server that receives files.</p>
+    <p>The page loads its fonts from Google Fonts and its open-source scripts from the cdnjs and jsDelivr networks. Those services see a normal web request, including your IP address, as with any site that uses them. They do not receive your file.</p>
+    <p class="small">Open-source software used: JSZip (MIT licence) to open and save .pptx files, and pptx-renderer by aiden0z (Apache 2.0 licence) to draw slides for the PDF.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <span>&copy; 2026 Adam Motlak. SlideSteps is licensed under <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>: share it with credit, no commercial use, no modified versions.</span>
+</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+/*!
+ * SlideSteps engine 0.2
+ * Copyright (c) 2026 Adam Motlak. Licensed under CC BY-NC-ND 4.0.
+ * Reads a .pptx, works out what is on screen after each click, and writes a
+ * .pptx with one slide per step, so a flat export (PDF, print) loses nothing.
+ * Written from the Office Open XML file format. Runs in a browser or in Node.
+ *
+ * Needs: JSZip, DOMParser, XMLSerializer (passed in as deps, or found on the
+ * global object in a browser).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.SlideSteps = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var NS = {
+    p: 'http://schemas.openxmlformats.org/presentationml/2006/main',
+    a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
+    r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+    rel: 'http://schemas.openxmlformats.org/package/2006/relationships',
+    ct: 'http://schemas.openxmlformats.org/package/2006/content-types',
+    mc: 'http://schemas.openxmlformats.org/markup-compatibility/2006'
+  };
+  var SLIDE_CT = 'application/vnd.openxmlformats-officedocument.presentationml.slide+xml';
+  var PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+  // A newly shown shape counts as covering another when it hides at least this
+  // share of the lower shape's area.
+  var COVER_THRESHOLD = 0.05;
+
+  /* ---------- small helpers ---------- */
+
+  function fail(code, message) {
+    var e = new Error(message);
+    e.code = code;
+    e.userMessage = message;
+    return e;
+  }
+
+  function kids(node, local, ns) {
+    var out = [];
+    for (var c = node.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType !== 1) continue;
+      if (local && c.localName !== local) continue;
+      if (ns && c.namespaceURI !== ns) continue;
+      out.push(c);
+    }
+    return out;
+  }
+
+  function kid(node, local, ns) {
+    for (var c = node.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 1 && c.localName === local && (!ns || c.namespaceURI === ns)) return c;
+    }
+    return null;
+  }
+
+  function desc(node, local, ns) {
+    return Array.prototype.slice.call(node.getElementsByTagNameNS(ns, local));
+  }
+
+  function removeNode(n) {
+    if (n && n.parentNode) n.parentNode.removeChild(n);
+  }
+
+  function dirOf(path) {
+    var i = path.lastIndexOf('/');
+    return i < 0 ? '' : path.slice(0, i + 1);
+  }
+
+  function baseOf(path) {
+    return path.slice(path.lastIndexOf('/') + 1);
+  }
+
+  function relsPathFor(part) {
+    return dirOf(part) + '_rels/' + baseOf(part) + '.rels';
+  }
+
+  function resolveTarget(baseDir, target) {
+    if (target.charAt(0) === '/') return target.slice(1);
+    var segs = (baseDir + target).split('/');
+    var out = [];
+    for (var i = 0; i < segs.length; i++) {
+      if (segs[i] === '..') out.pop();
+      else if (segs[i] !== '.' && segs[i] !== '') out.push(segs[i]);
+    }
+    return out.join('/');
+  }
+
+  function parseXml(text, deps, label) {
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    var doc = new deps.DOMParser().parseFromString(text, 'application/xml');
+    var bad = doc.getElementsByTagName('parsererror');
+    if (!doc.documentElement || (bad && bad.length)) {
+      throw fail('bad_xml', 'Part of this file is damaged and could not be read (' + label + '). Try opening it in PowerPoint and saving a fresh copy.');
+    }
+    return doc;
+  }
+
+  function serialize(doc, deps) {
+    var s = new deps.XMLSerializer().serializeToString(doc);
+    if (s.lastIndexOf('<?xml', 0) !== 0) {
+      s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + s;
+    }
+    return s;
+  }
+
+  function pause() {
+    return new Promise(function (resolve) { setTimeout(resolve, 0); });
+  }
+
+  async function readText(zip, path) {
+    var f = zip.file(path);
+    if (!f) return null;
+    return f.async('string');
+  }
+
+  /* ---------- animation timeline ---------- */
+
+  function shapeKey(spid) { return 'S' + spid; }
+  function paraKey(spid, i) { return 'P' + spid + ':' + i; }
+
+  // What a timeline target points at: a whole shape, or paragraphs inside one.
+  function targetKeys(spTgt) {
+    var spid = spTgt.getAttribute('spid');
+    if (!spid) return [];
+    var txEl = kid(spTgt, 'txEl', NS.p);
+    if (txEl) {
+      var rg = kid(txEl, 'pRg', NS.p);
+      if (!rg) return []; // character ranges: left alone
+      var st = parseInt(rg.getAttribute('st'), 10);
+      var en = parseInt(rg.getAttribute('end'), 10);
+      var keys = [];
+      if (isFinite(st) && isFinite(en) && en >= st && en - st < 5000) {
+        for (var i = st; i <= en; i++) keys.push(paraKey(spid, i));
+      }
+      return keys;
+    }
+    // background, chart element, diagram sub-shape: treated as the whole shape
+    return [shapeKey(spid)];
+  }
+
+  // Returns null when the slide has no animation timeline at all. Otherwise
+  // { states: [Set of hidden keys, one per moment the presenter pauses], ... }
+  function analyzeTimeline(sld) {
+    var timing = kid(sld, 'timing', NS.p);
+    if (!timing) return null;
+    var res = { states: null, clicks: 0, emphasis: 0, motion: 0, triggers: 0 };
+    var main = null;
+    desc(timing, 'cTn', NS.p).forEach(function (c) {
+      var nt = c.getAttribute('nodeType');
+      if (nt === 'mainSeq' && !main) main = c;
+      if (nt === 'interactiveSeq') res.triggers++;
+    });
+    if (!main) return res;
+    var list = kid(main, 'childTnLst', NS.p);
+    var groups = list ? kids(list) : [];
+    if (!groups.length) return res;
+
+    var firstClass = {};
+    var parsed = groups.map(function (g, gi) {
+      var effects = desc(g, 'cTn', NS.p).filter(function (c) { return c.hasAttribute('presetClass'); });
+      effects.forEach(function (e) {
+        var cls = e.getAttribute('presetClass');
+        if (cls === 'emph') res.emphasis++;
+        if (cls === 'path') res.motion++;
+        desc(e, 'spTgt', NS.p).forEach(function (t) {
+          targetKeys(t).forEach(function (k) {
+            if (!(k in firstClass)) firstClass[k] = cls;
+          });
+        });
+      });
+
+      var sets = [];
+      desc(g, 'set', NS.p).forEach(function (s) {
+        var cb = kid(s, 'cBhvr', NS.p);
+        if (!cb) return;
+        var names = kid(cb, 'attrNameLst', NS.p);
+        var nameEl = names ? kid(names, 'attrName', NS.p) : null;
+        var name = nameEl ? String(nameEl.textContent || '').replace(/\s+/g, '') : '';
+        if (name !== 'style.visibility') return;
+        var tgt = kid(cb, 'tgtEl', NS.p);
+        var sp = tgt ? kid(tgt, 'spTgt', NS.p) : null;
+        if (!sp) return;
+        var to = kid(s, 'to', NS.p);
+        var sv = to ? kid(to, 'strVal', NS.p) : null;
+        var val = sv ? sv.getAttribute('val') : null;
+        if (val !== 'visible' && val !== 'hidden') return;
+        var c = kid(cb, 'cTn', NS.p);
+        sets.push({
+          keys: targetKeys(sp),
+          visible: val === 'visible',
+          // "hide on next mouse click" waits for the following click
+          deferred: !!c && c.getAttribute('masterRel') === 'nextClick'
+        });
+      });
+      sets.forEach(function (s) {
+        s.keys.forEach(function (k) {
+          if (!(k in firstClass)) firstClass[k] = s.visible ? 'entr' : 'exit';
+        });
+      });
+
+      // The first group runs without a click when its first effect is set to
+      // start with/after previous.
+      var auto = false;
+      if (gi === 0) {
+        var nt0 = effects.length ? effects[0].getAttribute('nodeType') : null;
+        if (nt0 === 'withEffect' || nt0 === 'afterEffect') auto = true;
+        var gc = kid(g, 'cTn', NS.p);
+        var sc = gc ? kid(gc, 'stCondLst', NS.p) : null;
+        if (sc && kids(sc, 'cond', NS.p).some(function (c) { return c.getAttribute('evt') === 'onBegin'; })) auto = true;
+      }
+      return { sets: sets, auto: auto };
+    });
+
+    // Anything whose first effect is an entrance starts out hidden.
+    var hidden = new Set();
+    Object.keys(firstClass).forEach(function (k) {
+      if (firstClass[k] === 'entr') hidden.add(k);
+    });
+    var pending = [];
+    function apply(g) {
+      pending.forEach(function (k) { hidden.add(k); });
+      pending = [];
+      g.sets.forEach(function (s) {
+        if (s.deferred) {
+          if (!s.visible) s.keys.forEach(function (k) { pending.push(k); });
+          return;
+        }
+        s.keys.forEach(function (k) {
+          if (s.visible) hidden.delete(k); else hidden.add(k);
+        });
+      });
+    }
+    var states = [];
+    var i = 0;
+    if (parsed[0].auto) { apply(parsed[0]); i = 1; }
+    states.push(new Set(hidden));
+    for (; i < parsed.length; i++) {
+      apply(parsed[i]);
+      states.push(new Set(hidden));
+    }
+    res.states = states;
+    res.clicks = states.length - 1;
+    return res;
+  }
+
+  /* ---------- shapes on a slide ---------- */
+
+  function spTreeOf(root) {
+    var cSld = kid(root, 'cSld', NS.p);
+    return cSld ? kid(cSld, 'spTree', NS.p) : null;
+  }
+
+  var SHAPE_KINDS = { sp: 1, pic: 1, grpSp: 1, graphicFrame: 1, cxnSp: 1, contentPart: 1 };
+  var LINE_PRESETS = /^(line|straightConnector|bentConnector|curvedConnector)/;
+
+  function nonVisual(shape) {
+    var nv = kids(shape)[0];
+    return nv && /^nv/.test(nv.localName) ? nv : null;
+  }
+
+  function hasText(shape) {
+    return desc(shape, 't', NS.a).some(function (t) { return /\S/.test(t.textContent || ''); });
+  }
+
+  function xfrmBox(x) {
+    if (!x) return null;
+    var off = kid(x, 'off', NS.a), ext = kid(x, 'ext', NS.a);
+    if (!off || !ext) return null;
+    var b = {
+      x: parseFloat(off.getAttribute('x')), y: parseFloat(off.getAttribute('y')),
+      w: parseFloat(ext.getAttribute('cx')), h: parseFloat(ext.getAttribute('cy'))
+    };
+    return [b.x, b.y, b.w, b.h].every(isFinite) ? b : null;
+  }
+
+  function ownBox(shape) {
+    var ln = shape.localName;
+    if (ln === 'graphicFrame') return xfrmBox(kid(shape, 'xfrm', NS.p));
+    var pr = kid(shape, ln === 'grpSp' ? 'grpSpPr' : 'spPr', NS.p);
+    return pr ? xfrmBox(kid(pr, 'xfrm', NS.a)) : null;
+  }
+
+  function placeholderOf(shape) {
+    var nv = nonVisual(shape);
+    var nvPr = nv ? kid(nv, 'nvPr', NS.p) : null;
+    var ph = nvPr ? kid(nvPr, 'ph', NS.p) : null;
+    if (!ph) return null;
+    return { type: ph.getAttribute('type') || '', idx: ph.getAttribute('idx') };
+  }
+
+  var PH_ON_MASTER = { ctrTitle: 'title', title: 'title', subTitle: 'body', body: 'body', dt: 'dt', ftr: 'ftr', sldNum: 'sldNum' };
+
+  // A placeholder with no position of its own takes it from the layout, and
+  // failing that from the master.
+  function inheritedBox(ph, layoutDoc, masterDoc) {
+    function find(doc, matchIdx) {
+      var tree = doc ? spTreeOf(doc.documentElement) : null;
+      if (!tree) return null;
+      var cands = desc(tree, 'ph', NS.p);
+      var hit = null;
+      if (matchIdx && ph.idx != null) {
+        hit = cands.filter(function (c) { return c.getAttribute('idx') === ph.idx; })[0];
+      }
+      if (!hit && ph.type) {
+        hit = cands.filter(function (c) { return (c.getAttribute('type') || '') === ph.type; })[0];
+      }
+      if (!hit) {
+        var want = PH_ON_MASTER[ph.type] || 'body';
+        hit = cands.filter(function (c) { return (PH_ON_MASTER[c.getAttribute('type') || ''] || 'body') === want; })[0];
+      }
+      if (!hit) return null;
+      var shape = hit.parentNode && hit.parentNode.parentNode && hit.parentNode.parentNode.parentNode;
+      return shape ? ownBox(shape) : null;
+    }
+    return find(layoutDoc, true) || find(masterDoc, false);
+  }
+
+  // Top-level shapes in stacking order (later = drawn on top).
+  function topShapes(spTree, layoutDoc, masterDoc) {
+    var out = [];
+    kids(spTree).forEach(function (n) {
+      var shape = n;
+      if (n.namespaceURI === NS.mc && n.localName === 'AlternateContent') {
+        var branch = kid(n, 'Choice', NS.mc) || kid(n, 'Fallback', NS.mc);
+        shape = branch ? kids(branch)[0] : null;
+      }
+      if (!shape || shape.namespaceURI !== NS.p || !SHAPE_KINDS[shape.localName]) return;
+      var nv = nonVisual(shape);
+      var cnv = nv ? kid(nv, 'cNvPr', NS.p) : null;
+      var kind = shape.localName;
+      var text = kind === 'sp' ? hasText(shape) : false;
+      var box = ownBox(shape);
+      var ph = placeholderOf(shape);
+      if (!box && ph) box = inheritedBox(ph, layoutDoc, masterDoc);
+
+      var content = kind === 'pic' || kind === 'graphicFrame' || kind === 'grpSp' || kind === 'contentPart' || (kind === 'sp' && text);
+      var covering = kind !== 'cxnSp';
+      if (kind === 'sp' && !text) {
+        var spPr = kid(shape, 'spPr', NS.p);
+        var geom = spPr ? kid(spPr, 'prstGeom', NS.a) : null;
+        var isLine = geom && LINE_PRESETS.test(geom.getAttribute('prst') || '');
+        var hollow = spPr && kid(spPr, 'noFill', NS.a);
+        var textBox = false;
+        var cNvSpPr = nv ? kid(nv, 'cNvSpPr', NS.p) : null;
+        if (cNvSpPr && cNvSpPr.getAttribute('txBox') === '1') textBox = true;
+        // outlines, lines and empty text boxes do not hide what is under them
+        if (isLine || hollow || textBox) covering = false;
+      }
+      out.push({
+        id: cnv ? cnv.getAttribute('id') : null,
+        kind: kind, z: out.length, box: box, content: content, covering: covering,
+        paraText: kind === 'sp' ? paragraphsOf(shape).map(function (p) { return paragraphHasText(p); }) : []
+      });
+    });
+    return out;
+  }
+
+  function paragraphsOf(shape) {
+    var body = kid(shape, 'txBody', NS.p);
+    return body ? kids(body, 'p', NS.a) : [];
+  }
+
+  function paragraphHasText(p) {
+    return desc(p, 't', NS.a).some(function (t) { return /\S/.test(t.textContent || ''); });
+  }
+
+  function coveredShare(upper, lower) {
+    var ix = Math.min(upper.x + upper.w, lower.x + lower.w) - Math.max(upper.x, lower.x);
+    var iy = Math.min(upper.y + upper.h, lower.y + lower.h) - Math.max(upper.y, lower.y);
+    var area = lower.w * lower.h;
+    if (ix <= 0 || iy <= 0 || area <= 0) return 0;
+    return (ix * iy) / area;
+  }
+
+  /* ---------- choosing which moments become pages ---------- */
+
+  function sameSet(a, b) {
+    if (a.size !== b.size) return false;
+    var same = true;
+    a.forEach(function (k) { if (!b.has(k)) same = false; });
+    return same;
+  }
+
+  // Drop keys that point at shapes or paragraphs the slide does not have.
+  function realHidden(state, shapes) {
+    var byId = {};
+    shapes.forEach(function (s) { if (s.id != null) byId[s.id] = s; });
+    var out = new Set();
+    state.forEach(function (k) {
+      if (k.charAt(0) === 'S') {
+        if (byId[k.slice(1)]) out.add(k);
+      } else {
+        var m = /^P(.+):(\d+)$/.exec(k);
+        var s = m ? byId[m[1]] : null;
+        if (s && +m[2] < s.paraText.length) out.add(k);
+      }
+    });
+    return out;
+  }
+
+  // Would moving from moment A to moment B hide something a reader could
+  // see at A?
+  function losesSomething(A, B, shapes) {
+    var byId = {};
+    shapes.forEach(function (s) { if (s.id != null) byId[s.id] = s; });
+    var lost = false;
+
+    B.forEach(function (k) { // went from visible to hidden
+      if (lost || A.has(k)) return;
+      if (k.charAt(0) === 'S') {
+        var s = byId[k.slice(1)];
+        if (s && s.content) lost = true;
+      } else {
+        var m = /^P(.+):(\d+)$/.exec(k);
+        var sh = m ? byId[m[1]] : null;
+        if (sh && !A.has(shapeKey(sh.id)) && sh.paraText[+m[2]]) lost = true;
+      }
+    });
+    if (lost) return true;
+
+    A.forEach(function (k) { // went from hidden to visible
+      if (lost || B.has(k) || k.charAt(0) !== 'S') return;
+      var up = byId[k.slice(1)];
+      if (!up || !up.covering || !up.box) return;
+      shapes.forEach(function (low) {
+        if (lost || low === up || low.z >= up.z || !low.content || !low.box) return;
+        if (low.id != null && A.has(shapeKey(low.id))) return; // not on screen yet
+        if (coveredShare(up.box, low.box) >= COVER_THRESHOLD) lost = true;
+      });
+    });
+    return lost;
+  }
+
+  function pickStates(states, shapes, mode) {
+    var clean = states.map(function (s) { return realHidden(s, shapes); });
+    var keep = [];
+    var last = clean.length - 1;
+    for (var i = 0; i < last; i++) {
+      if (mode === 'every' || losesSomething(clean[i], clean[i + 1], shapes)) keep.push(i);
+    }
+    keep.push(last);
+    var out = [];
+    keep.forEach(function (i) {
+      if (!out.length || !sameSet(out[out.length - 1], clean[i])) out.push(clean[i]);
+    });
+    return out;
+  }
+
+  /* ---------- drawing one moment ---------- */
+
+  // id -> shape elements carrying that id (a shape wrapped for compatibility
+  // appears twice, once per branch)
+  function indexShapes(spTree) {
+    var index = {};
+    desc(spTree, 'cNvPr', NS.p).forEach(function (c) {
+      var shape = c.parentNode && c.parentNode.parentNode;
+      if (!shape || shape === spTree) return;
+      var id = c.getAttribute('id');
+      (index[id] = index[id] || []).push(shape);
+    });
+    return index;
+  }
+
+  var RPR_DROP = { ln: 1, noFill: 1, solidFill: 1, gradFill: 1, blipFill: 1, pattFill: 1, grpFill: 1, effectLst: 1, effectDag: 1, highlight: 1, uLnTx: 1, uLn: 1, uFillTx: 1, uFill: 1, hlinkClick: 1, hlinkMouseOver: 1 };
+  var PPR_BULLET = { buNone: 1, buAutoNum: 1, buChar: 1, buBlip: 1 };
+  var PPR_BEFORE_BULLET = { lnSpc: 1, spcBef: 1, spcAft: 1, buClrTx: 1, buClr: 1, buSzTx: 1, buSzPct: 1, buSzPts: 1, buFontTx: 1, buFont: 1 };
+
+  // Keeps the paragraph in place (so nothing else moves) but makes its text
+  // and bullet invisible.
+  function hideParagraph(p) {
+    var doc = p.ownerDocument;
+    var prefix = p.prefix ? p.prefix + ':' : '';
+    function make(local) { return doc.createElementNS(NS.a, prefix + local); }
+
+    var pPr = kid(p, 'pPr', NS.a);
+    if (!pPr) {
+      pPr = make('pPr');
+      p.insertBefore(pPr, p.firstChild);
+    }
+    kids(pPr).forEach(function (c) {
+      if (c.namespaceURI === NS.a && PPR_BULLET[c.localName]) removeNode(c);
+    });
+    var after = null;
+    kids(pPr).forEach(function (c) {
+      if (c.namespaceURI === NS.a && PPR_BEFORE_BULLET[c.localName]) after = c;
+    });
+    pPr.insertBefore(make('buNone'), after ? after.nextSibling : pPr.firstChild);
+    var indent = parseFloat(pPr.getAttribute('indent'));
+    if (!(indent >= 0)) pPr.setAttribute('indent', '0'); // keep line breaks where they were
+
+    kids(p).forEach(function (run) {
+      if (run.namespaceURI !== NS.a) return;
+      var ln = run.localName;
+      if (ln !== 'r' && ln !== 'fld' && ln !== 'br') return;
+      var rPr = kid(run, 'rPr', NS.a);
+      if (!rPr) {
+        rPr = make('rPr');
+        run.insertBefore(rPr, run.firstChild);
+      }
+      kids(rPr).forEach(function (c) {
+        if (c.namespaceURI === NS.a && RPR_DROP[c.localName]) removeNode(c);
+      });
+      var fill = make('solidFill');
+      var clr = make('srgbClr');
+      clr.setAttribute('val', 'FFFFFF');
+      var alpha = make('alpha');
+      alpha.setAttribute('val', '0');
+      clr.appendChild(alpha);
+      fill.appendChild(clr);
+      rPr.insertBefore(fill, rPr.firstChild);
+      rPr.setAttribute('u', 'none');
+      rPr.setAttribute('strike', 'noStrike');
+    });
+  }
+
+  // Works on a copy of the parsed slide, so each slide is parsed only once.
+  function renderState(doc, hiddenKeys, deps) {
+    var copy = doc.cloneNode(true);
+    var sld = copy.documentElement;
+    var spTree = spTreeOf(sld);
+    if (spTree) {
+      var index = indexShapes(spTree);
+      var paras = {};
+      hiddenKeys.forEach(function (k) {
+        if (k.charAt(0) === 'S') {
+          (index[k.slice(1)] || []).forEach(function (shape) {
+            var node = shape;
+            var par = shape.parentNode;
+            if (par && par.namespaceURI === NS.mc && par.parentNode) node = par.parentNode;
+            removeNode(node);
+          });
+        } else {
+          var m = /^P(.+):(\d+)$/.exec(k);
+          if (m) (paras[m[1]] = paras[m[1]] || []).push(+m[2]);
+        }
+      });
+      Object.keys(paras).forEach(function (spid) {
+        (index[spid] || []).forEach(function (shape) {
+          var list = paragraphsOf(shape);
+          paras[spid].forEach(function (i) { if (list[i]) hideParagraph(list[i]); });
+        });
+      });
+    }
+    // The timeline points at shapes that may be gone now, and a flat page
+    // has no use for it.
+    kids(sld, 'timing', NS.p).forEach(removeNode);
+    return serialize(copy, deps);
+  }
+
+  function slideTitle(sld) {
+    var tree = spTreeOf(sld);
+    if (!tree) return '';
+    var title = '';
+    kids(tree, 'sp', NS.p).forEach(function (sp) {
+      if (title) return;
+      var ph = placeholderOf(sp);
+      if (ph && (ph.type === 'title' || ph.type === 'ctrTitle')) {
+        title = desc(sp, 't', NS.a).map(function (t) { return t.textContent || ''; }).join('').replace(/\s+/g, ' ').trim();
+      }
+    });
+    return title.length > 70 ? title.slice(0, 67) + '...' : title;
+  }
+
+  /* ---------- the package ---------- */
+
+  function relList(doc) {
+    return kids(doc.documentElement, 'Relationship', NS.rel).map(function (el) {
+      return { el: el, id: el.getAttribute('Id'), type: el.getAttribute('Type') || '', target: el.getAttribute('Target') || '', external: el.getAttribute('TargetMode') === 'External' };
+    });
+  }
+
+  function nextRelId(doc) {
+    var max = 0;
+    relList(doc).forEach(function (r) {
+      var m = /(\d+)$/.exec(r.id || '');
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    });
+    return max;
+  }
+
+  function rIdAttr(el) {
+    for (var i = 0; i < el.attributes.length; i++) {
+      var a = el.attributes[i];
+      if (a.namespaceURI === NS.r && a.localName === 'id') return a;
+    }
+    return null;
+  }
+
+  async function splitDeck(input, options, deps) {
+    options = options || {};
+    deps = deps || {};
+    var g = typeof self !== 'undefined' ? self : (typeof globalThis !== 'undefined' ? globalThis : {});
+    deps = {
+      JSZip: deps.JSZip || g.JSZip,
+      DOMParser: deps.DOMParser || g.DOMParser,
+      XMLSerializer: deps.XMLSerializer || g.XMLSerializer
+    };
+    var mode = options.mode === 'every' ? 'every' : 'smart';
+    var onProgress = typeof options.onProgress === 'function' ? options.onProgress : function () {};
+
+    var zip;
+    try {
+      zip = await deps.JSZip.loadAsync(input);
+    } catch (e) {
+      throw fail('not_pptx', "This file could not be opened as a .pptx. If it is an older .ppt or is password-protected, save it as a regular .pptx in PowerPoint and try again.");
+    }
+
+    // Find the presentation part.
+    var presPath = 'ppt/presentation.xml';
+    var rootRels = await readText(zip, '_rels/.rels');
+    if (rootRels) {
+      relList(parseXml(rootRels, deps, 'package relationships')).forEach(function (r) {
+        if (/\/officeDocument$/.test(r.type) && !r.external) presPath = resolveTarget('', r.target);
+      });
+    }
+    var presText = await readText(zip, presPath);
+    var ctText = await readText(zip, '[Content_Types].xml');
+    if (!presText || !ctText) {
+      throw fail('not_pptx', 'This does not look like a PowerPoint file. Choose a .pptx saved from PowerPoint, Keynote or Google Slides.');
+    }
+    var presDoc = parseXml(presText, deps, 'presentation');
+    var pres = presDoc.documentElement;
+    if (pres.namespaceURI !== NS.p || pres.localName !== 'presentation') {
+      throw fail('unsupported', 'This file uses a format variant that is not supported yet. In PowerPoint, choose File > Save As > PowerPoint Presentation (.pptx) and try that copy.');
+    }
+    var ctDoc = parseXml(ctText, deps, 'content types');
+    var presRelsPath = relsPathFor(presPath);
+    var presRelsText = await readText(zip, presRelsPath);
+    if (!presRelsText) throw fail('not_pptx', 'This presentation is missing its slide list and cannot be read.');
+    var presRelsDoc = parseXml(presRelsText, deps, 'presentation relationships');
+    var presDir = dirOf(presPath);
+
+    var sldIdLst = kid(pres, 'sldIdLst', NS.p);
+    var sldIds = sldIdLst ? kids(sldIdLst, 'sldId', NS.p) : [];
+    if (!sldIds.length) throw fail('empty', 'This presentation has no slides.');
+
+    var relById = {};
+    relList(presRelsDoc).forEach(function (r) { relById[r.id] = r; });
+
+    var maxSlideId = 255;
+    sldIds.forEach(function (el) {
+      var v = parseInt(el.getAttribute('id'), 10);
+      if (isFinite(v)) maxSlideId = Math.max(maxSlideId, v);
+    });
+    var relCounter = nextRelId(presRelsDoc);
+    var slideNumber = 0;
+    zip.forEach(function (path) {
+      var m = /(?:^|\/)slide(\d+)\.xml$/.exec(path);
+      if (m) slideNumber = Math.max(slideNumber, parseInt(m[1], 10));
+    });
+
+    var overrides = {};
+    kids(ctDoc.documentElement, 'Override', NS.ct).forEach(function (o) {
+      overrides[o.getAttribute('PartName')] = o;
+    });
+
+    // Sections list slides by id; new slides must join their source's section.
+    var sectionRefs = {};
+    desc(pres, 'sectionLst', '*').forEach(function (lst) {
+      desc(lst, 'sldId', '*').forEach(function (el) {
+        sectionRefs[el.getAttribute('id')] = el;
+      });
+    });
+
+    var docCache = {};
+    async function loadDoc(path) {
+      if (!(path in docCache)) {
+        var t = await readText(zip, path);
+        var d = null;
+        if (t) { try { d = parseXml(t, deps, path); } catch (e) { d = null; } }
+        docCache[path] = d;
+      }
+      return docCache[path];
+    }
+    async function relTargetOf(partPath, typeSuffix) {
+      var t = await readText(zip, relsPathFor(partPath));
+      if (!t) return null;
+      var hit = null;
+      try {
+        relList(parseXml(t, deps, 'relationships')).forEach(function (r) {
+          if (!hit && !r.external && r.type.slice(-typeSuffix.length) === typeSuffix) hit = resolveTarget(dirOf(partPath), r.target);
+        });
+      } catch (e) { hit = null; }
+      return hit;
+    }
+
+    var report = {
+      mode: mode, slidesIn: sldIds.length, slidesOut: 0, animated: 0, split: 0,
+      emphasis: 0, motion: 0, triggers: 0, slides: []
+    };
+    var skip = {};
+    (options.skip || []).forEach(function (n) { skip[n] = true; });
+    report.skipped = 0;
+    var presChanged = false;
+
+    for (var si = 0; si < sldIds.length; si++) {
+      onProgress(si, sldIds.length);
+      var idEl = sldIds[si];
+      var attr = rIdAttr(idEl);
+      var rel = attr ? relById[attr.value] : null;
+      var row = { index: si + 1, title: '', clicks: 0, pages: 1, status: 'plain' };
+      report.slides.push(row);
+      if (!rel) { report.slidesOut++; continue; }
+      var slidePath = resolveTarget(presDir, rel.target);
+      var text = await readText(zip, slidePath);
+      if (!text) { report.slidesOut++; continue; }
+      if (text.indexOf('mainSeq') < 0) { // quick skip: no click animations
+        var m0 = /<a:t>([^<]{1,70})/.exec(text);
+        row.title = m0 ? m0[1] : '';
+        var trig = (text.match(/nodeType="interactiveSeq"/g) || []).length;
+        if (trig) { row.triggers = trig; report.triggers += trig; }
+        report.slidesOut++;
+        continue;
+      }
+      await pause(); // let the page repaint its progress line
+
+      var doc = parseXml(text, deps, 'slide ' + (si + 1));
+      var sld = doc.documentElement;
+      row.title = slideTitle(sld);
+      var tl = analyzeTimeline(sld);
+      if (!tl || !tl.states) {
+        if (tl) { report.triggers += tl.triggers; if (tl.triggers) row.triggers = tl.triggers; }
+        report.slidesOut++;
+        continue;
+      }
+      report.animated++;
+      report.emphasis += tl.emphasis; report.motion += tl.motion; report.triggers += tl.triggers;
+      if (tl.emphasis) row.emphasis = tl.emphasis;
+      if (tl.motion) row.motion = tl.motion;
+      if (tl.triggers) row.triggers = tl.triggers;
+      row.clicks = tl.clicks;
+
+      var layoutPath = await relTargetOf(slidePath, '/slideLayout');
+      var layoutDoc = layoutPath ? await loadDoc(layoutPath) : null;
+      var masterPath = layoutPath ? await relTargetOf(layoutPath, '/slideMaster') : null;
+      var masterDoc = masterPath ? await loadDoc(masterPath) : null;
+      var tree = spTreeOf(sld);
+      var shapes = tree ? topShapes(tree, layoutDoc, masterDoc) : [];
+      var pages = pickStates(tl.states, shapes, mode);
+
+      if (pages.length === 1 && pages[0].size === 0) {
+        // One page that already shows everything: leave the slide untouched.
+        row.status = 'kept';
+        report.slidesOut++;
+        continue;
+      }
+
+      if (skip[si + 1]) {
+        // the user asked for this slide to be left exactly as it is
+        row.status = 'skipped';
+        row.would = pages.length;
+        report.skipped++;
+        report.slidesOut++;
+        continue;
+      }
+
+      row.status = pages.length > 1 ? 'split' : 'cleaned';
+      row.pages = pages.length;
+      if (pages.length > 1) report.split++;
+      report.slidesOut += pages.length;
+
+      // First page replaces the original slide.
+      zip.file(slidePath, renderState(doc, pages[0], deps));
+
+      var srcRelsText = await readText(zip, relsPathFor(slidePath));
+      var srcOverride = overrides['/' + slidePath];
+      var slideDir = dirOf(slidePath);
+      var anchor = idEl;
+      var sectionAnchor = sectionRefs[idEl.getAttribute('id')] || null;
+
+      for (var pi = 1; pi < pages.length; pi++) {
+        slideNumber++;
+        var newName = 'slide' + slideNumber + '.xml';
+        var newPath = slideDir + newName;
+        zip.file(newPath, renderState(doc, pages[pi], deps));
+
+        if (srcRelsText) {
+          var rd = parseXml(srcRelsText, deps, 'slide relationships');
+          relList(rd).forEach(function (r) {
+            // speaker notes and comments belong to one slide only
+            if (/\/notesSlide$/.test(r.type) || /comments$/i.test(r.type)) removeNode(r.el);
+          });
+          zip.file(relsPathFor(newPath), serialize(rd, deps));
+        }
+
+        var ov = ctDoc.createElementNS(NS.ct, 'Override');
+        ov.setAttribute('PartName', '/' + newPath);
+        ov.setAttribute('ContentType', srcOverride ? srcOverride.getAttribute('ContentType') : SLIDE_CT);
+        ctDoc.documentElement.appendChild(ov);
+
+        relCounter++;
+        var newRid = 'rId' + relCounter;
+        var newRel = presRelsDoc.createElementNS(NS.rel, 'Relationship');
+        newRel.setAttribute('Id', newRid);
+        newRel.setAttribute('Type', rel.type);
+        newRel.setAttribute('Target', rel.target.slice(0, rel.target.length - baseOf(rel.target).length) + newName);
+        presRelsDoc.documentElement.appendChild(newRel);
+
+        maxSlideId++;
+        var newIdEl = idEl.cloneNode(false);
+        newIdEl.setAttribute('id', String(maxSlideId));
+        newIdEl.setAttributeNS(NS.r, attr.name, newRid);
+        sldIdLst.insertBefore(newIdEl, anchor.nextSibling);
+        anchor = newIdEl;
+
+        if (sectionAnchor) {
+          var secEl = sectionAnchor.cloneNode(false);
+          secEl.setAttribute('id', String(maxSlideId));
+          sectionAnchor.parentNode.insertBefore(secEl, sectionAnchor.nextSibling);
+          sectionAnchor = secEl;
+        }
+        presChanged = true;
+      }
+    }
+    onProgress(sldIds.length, sldIds.length);
+
+    if (presChanged) {
+      zip.file(presPath, serialize(presDoc, deps));
+      zip.file(presRelsPath, serialize(presRelsDoc, deps));
+      zip.file('[Content_Types].xml', serialize(ctDoc, deps));
+    }
+    report.pagesAdded = report.slidesOut - report.slidesIn;
+    report.changed = report.slides.some(function (s) { return s.status === 'split' || s.status === 'cleaned'; });
+
+    var data = await zip.generateAsync({
+      type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 }, mimeType: PPTX_MIME
+    });
+    return { data: data, report: report, mime: PPTX_MIME };
+  }
+
+  return { splitDeck: splitDeck, version: '0.1.0', MIME: PPTX_MIME };
+});
+
+</script>
+<script>
+/*!
+ * SlideSteps PDF maker 0.1
+ * Copyright (c) 2026 Adam Motlak. Licensed under CC BY-NC-ND 4.0.
+ * Draws each slide of a .pptx in the browser and saves the pages as a PDF.
+ * Drawing is done by the open-source pptx-renderer library (Apache-2.0),
+ * loaded only when a PDF is asked for. Turning the drawn slide into a page
+ * image and writing the PDF file is done here.
+ */
+(function (root) {
+  'use strict';
+
+  var RENDERER_URL = 'https://cdn.jsdelivr.net/npm/@aiden0z/pptx-renderer@1.4.0/dist/aiden0z-pptx-renderer.browser.es.js';
+  var TARGET_WIDTH = 1920;   // pixels across each page image
+  var JPEG_QUALITY = 0.92;
+  var XLINK = 'http://www.w3.org/1999/xlink';
+  var MB = 1024 * 1024;
+
+  function fail(code, message) {
+    var e = new Error(message);
+    e.code = code;
+    e.userMessage = message;
+    return e;
+  }
+
+  function pause() {
+    return new Promise(function (resolve) { setTimeout(resolve, 0); });
+  }
+
+  var rendererPromise = null;
+  function loadRenderer() {
+    if (!rendererPromise) {
+      rendererPromise = import(RENDERER_URL).catch(function () {
+        rendererPromise = null;
+        throw fail('no_renderer', 'The part of this page that draws slides could not be loaded. Check your connection and try again, or download the PowerPoint file instead.');
+      });
+    }
+    return rendererPromise;
+  }
+
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var im = new Image();
+      im.onload = function () { resolve(im); };
+      im.onerror = function () { reject(new Error('image did not load')); };
+      im.src = src;
+    });
+  }
+
+  function imagesReady(el) {
+    var list = Array.prototype.slice.call(el.querySelectorAll('img'));
+    return Promise.all(list.map(function (im) {
+      if (im.complete) return null;
+      return new Promise(function (resolve) { im.onload = im.onerror = resolve; });
+    }));
+  }
+
+  // A page image may only contain pictures that are written into it, so every
+  // picture the slide points at is copied in as data.
+  function makeInliner(media) {
+    var cache = new Map();
+    return async function inline(src) {
+      if (!src || src.lastIndexOf('data:', 0) === 0) return src;
+      if (cache.has(src)) return cache.get(src);
+      var out = '';
+      try {
+        var photo = false;
+        media.forEach(function (url, key) {
+          if (url === src && /\.jpe?g$/i.test(String(key))) photo = true;
+        });
+        var im = await loadImage(src);
+        var c = document.createElement('canvas');
+        c.width = im.naturalWidth || 1;
+        c.height = im.naturalHeight || 1;
+        c.getContext('2d').drawImage(im, 0, 0);
+        out = photo ? c.toDataURL('image/jpeg', 0.95) : c.toDataURL('image/png');
+      } catch (e) { out = ''; }
+      cache.set(src, out);
+      return out;
+    };
+  }
+
+  async function replaceAsync(text, pattern, fn) {
+    var found = [];
+    text.replace(pattern, function (m, a) { found.push([m, a]); return m; });
+    for (var i = 0; i < found.length; i++) {
+      text = text.split(found[i][0]).join(await fn(found[i][1]));
+    }
+    return text;
+  }
+
+  // Slide (live HTML) -> picture on a canvas.
+  async function rasterize(el, w, h, scale, canvas, inline) {
+    var clone = el.cloneNode(true);
+    var i;
+
+    var imgs = clone.querySelectorAll('img');
+    for (i = 0; i < imgs.length; i++) imgs[i].setAttribute('src', await inline(imgs[i].getAttribute('src')));
+
+    var svgImages = clone.querySelectorAll('image');
+    for (i = 0; i < svgImages.length; i++) {
+      var href = svgImages[i].getAttribute('href') || svgImages[i].getAttributeNS(XLINK, 'href');
+      if (href) {
+        svgImages[i].removeAttributeNS(XLINK, 'href');
+        svgImages[i].setAttribute('href', await inline(href));
+      }
+    }
+
+    var styled = clone.querySelectorAll('[style*="url("]');
+    for (i = 0; i < styled.length; i++) {
+      var st = styled[i].getAttribute('style');
+      st = await replaceAsync(st, /url\((?:"|'|&quot;)?(blob:[^"')]+)(?:"|'|&quot;)?\)/g, async function (u) {
+        return 'url("' + (await inline(u)) + '")';
+      });
+      styled[i].setAttribute('style', st);
+    }
+
+    // charts are drawn on their own canvases; freeze them as pictures
+    var live = el.querySelectorAll('canvas');
+    var copies = clone.querySelectorAll('canvas');
+    for (i = 0; i < copies.length; i++) {
+      var pic = document.createElement('img');
+      pic.setAttribute('style', copies[i].getAttribute('style') || '');
+      pic.setAttribute('width', live[i].clientWidth);
+      pic.setAttribute('height', live[i].clientHeight);
+      try { pic.setAttribute('src', live[i].toDataURL('image/png')); } catch (e) { /* leave empty */ }
+      copies[i].parentNode.replaceChild(pic, copies[i]);
+    }
+    Array.prototype.slice.call(clone.querySelectorAll('video, audio, iframe, script')).forEach(function (n) {
+      n.parentNode.removeChild(n);
+    });
+
+    var xml = new XMLSerializer().serializeToString(clone)
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.round(w * scale) + '" height="' + Math.round(h * scale) +
+      '" viewBox="0 0 ' + w + ' ' + h + '"><foreignObject x="0" y="0" width="' + w + '" height="' + h + '">' + xml + '</foreignObject></svg>';
+    var picture = await loadImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(picture, 0, 0, canvas.width, canvas.height);
+  }
+
+  function toJpeg(canvas) {
+    return new Promise(function (resolve, reject) {
+      try {
+        canvas.toBlob(function (b) { if (b) resolve(b); else reject(new Error('no image')); }, 'image/jpeg', JPEG_QUALITY);
+      } catch (e) { reject(e); }
+    });
+  }
+
+  /* ---------- writing the PDF file ---------- */
+
+  function pdfText(s) {
+    s = String(s || '');
+    if (/^[\x20-\x7e]*$/.test(s)) return '(' + s.replace(/([\\()])/g, '\\$1') + ')';
+    var hex = 'FEFF';
+    for (var i = 0; i < s.length; i++) hex += ('000' + s.charCodeAt(i).toString(16)).slice(-4);
+    return '<' + hex.toUpperCase() + '>';
+  }
+
+  function num(n) { return String(Math.round(n * 100) / 100); }
+
+  // pages: [{ jpeg: Blob, pxW, pxH, ptW, ptH }]. One image per page.
+  function buildPdf(pages, meta) {
+    var parts = [];
+    var offsets = [];
+    var pos = 0;
+    function push(x) {
+      parts.push(x);
+      pos += typeof x === 'string' ? x.length : (x.size != null ? x.size : x.byteLength);
+    }
+    function obj(n, body) {
+      offsets[n] = pos;
+      push(n + ' 0 obj\n' + body + '\nendobj\n');
+    }
+
+    push('%PDF-1.4\n');
+    push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A])); // marks the file as binary
+
+    var kids = [];
+    pages.forEach(function (p, i) {
+      var pageNo = 4 + i * 3, contentNo = 5 + i * 3, imageNo = 6 + i * 3;
+      kids.push(pageNo + ' 0 R');
+      obj(pageNo, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + num(p.ptW) + ' ' + num(p.ptH) + '] /Resources << /XObject << /Im0 ' + imageNo + ' 0 R >> >> /Contents ' + contentNo + ' 0 R >>');
+      var draw = 'q ' + num(p.ptW) + ' 0 0 ' + num(p.ptH) + ' 0 0 cm /Im0 Do Q';
+      obj(contentNo, '<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream');
+      offsets[imageNo] = pos;
+      push(imageNo + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + p.pxW + ' /Height ' + p.pxH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpeg.size + ' >>\nstream\n');
+      push(p.jpeg);
+      push('\nendstream\nendobj\n');
+    });
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Count ' + pages.length + ' /Kids [' + kids.join(' ') + '] >>');
+    obj(3, '<< /Title ' + pdfText(meta && meta.title) + ' /Producer (SlideSteps) >>');
+
+    var count = 4 + pages.length * 3;
+    var xrefAt = pos;
+    var xref = 'xref\n0 ' + count + '\n0000000000 65535 f \n';
+    for (var n = 1; n < count; n++) xref += ('0000000000' + offsets[n]).slice(-10) + ' 00000 n \n';
+    push(xref);
+    push('trailer\n<< /Size ' + count + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + xrefAt + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+
+  /* ---------- deck -> PDF ---------- */
+
+  async function makePdf(bytes, opts) {
+    opts = opts || {};
+    var onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : function () {};
+    onProgress({ phase: 'load' });
+    var R = await loadRenderer();
+
+    onProgress({ phase: 'open' });
+    await pause();
+    var buf = bytes instanceof ArrayBuffer ? bytes : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    var pres;
+    try {
+      var limits = Object.assign({}, R.RECOMMENDED_ZIP_LIMITS, {
+        maxEntries: 20000, maxEntryUncompressedBytes: 512 * MB, maxTotalUncompressedBytes: 2047 * MB, maxMediaBytes: 2047 * MB
+      });
+      var files = await R.parseZipLazyMedia(buf, limits);
+      pres = R.buildPresentation(files, { lazySlides: true });
+    } catch (e) {
+      throw fail('cannot_open', 'This deck could not be opened for drawing. Download the PowerPoint file instead and save it as a PDF from PowerPoint, Google Slides or Keynote.');
+    }
+    var w = pres.width, h = pres.height, total = pres.slides.length;
+    if (!(w > 0) || !(h > 0) || !total) throw fail('cannot_open', 'This deck has no slides to draw.');
+    var scale = Math.max(1, Math.min(3, TARGET_WIDTH / w));
+
+    var stage = document.createElement('div');
+    stage.setAttribute('aria-hidden', 'true');
+    stage.setAttribute('style', 'position:fixed;left:-30000px;top:0;width:' + w + 'px;height:' + h + 'px;overflow:hidden;pointer-events:none;');
+    document.body.appendChild(stage);
+    var media = new Map();
+    var inline = makeInliner(media);
+    var canvas = document.createElement('canvas');
+    var pages = [];
+    var skipped = 0;
+
+    try {
+      for (var i = 0; i < total; i++) {
+        onProgress({ phase: 'draw', page: i + 1, pages: total });
+        await pause();
+        var handle = R.renderSlide(pres, pres.slides[i], {
+          mediaUrlCache: media, pdfjs: false,
+          onNodeError: function () { skipped++; }
+        });
+        stage.appendChild(handle.element);
+        try {
+          await handle.ready;
+          await imagesReady(handle.element);
+          await rasterize(handle.element, w, h, scale, canvas, inline);
+          var jpeg;
+          try {
+            jpeg = await toJpeg(canvas);
+          } catch (e) {
+            throw fail('browser', 'This browser could not turn the slides into a PDF. Try Chrome, Edge or Firefox, or download the PowerPoint file instead.');
+          }
+          pages.push({ jpeg: jpeg, pxW: canvas.width, pxH: canvas.height, ptW: w * 0.75, ptH: h * 0.75 });
+        } catch (e) {
+          if (e && e.userMessage) throw e;
+          throw fail('cannot_draw', 'Page ' + (i + 1) + ' could not be drawn in the browser. Download the PowerPoint file instead and save it as a PDF from PowerPoint, Google Slides or Keynote.');
+        } finally {
+          try { handle.dispose(); } catch (e) { /* nothing to clean */ }
+          if (handle.element.parentNode) handle.element.parentNode.removeChild(handle.element);
+        }
+      }
+    } finally {
+      if (stage.parentNode) stage.parentNode.removeChild(stage);
+      media.forEach(function (url) {
+        if (typeof url === 'string' && url.lastIndexOf('blob:', 0) === 0) { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }
+      });
+    }
+    onProgress({ phase: 'write', pages: total });
+    return { blob: buildPdf(pages, { title: opts.title }), pages: total, skipped: skipped };
+  }
+
+  root.SlideStepsPdf = { makePdf: makePdf, buildPdf: buildPdf, RENDERER_URL: RENDERER_URL };
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+
+  /* ---------- tabs ---------- */
+  var ROUTES = { '': 'convert', 'convert': 'convert', 'how': 'convert', 'what-it-handles': 'handles', 'questions': 'questions', 'privacy': 'privacy' };
+  var shown = null;
+  function route() {
+    var name = (location.hash || '').replace(/^#/, '');
+    var view = ROUTES[name] || 'convert';
+    each('[data-view]', function (el) { el.hidden = el.getAttribute('data-view') !== view; });
+    each('.tabs a', function (a) {
+      if (a.getAttribute('data-tab') === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (shown !== null && shown !== view) window.scrollTo(0, 0);
+    shown = view;
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  /* ---------- the explainer: plays after 5 seconds on screen ---------- */
+  (function () {
+    var box = $('explainer');
+    if (!box) return;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || !('IntersectionObserver' in window)) return;   // shows the finished picture
+    var DELAY = 5000, STEP = 1600, HOLD = 6000;
+    var visible = false, timer = null, playing = false, seen = 0, lastTick = 0;
+    var top = $('ex-top'), topNote = $('ex-top-note');
+    function reset() {
+      box.classList.remove('s1', 's2', 's3');
+      box.classList.add('anim');
+    }
+    function play() {
+      playing = true;
+      var steps = ['s1', 's2', 's3'];
+      top.textContent = 'In the slide show';
+      steps.forEach(function (c, i) {
+        setTimeout(function () {
+          box.setAttribute('data-show', String(i + 1));
+          topNote.textContent = (i === 0 ? 'Slide opens' : 'Click ' + i) + ': step ' + (i + 1) + ' of 3';
+          box.classList.add(c);
+        }, i * STEP);
+      });
+      setTimeout(function () {
+        box.removeAttribute('data-show');
+        top.textContent = 'Saved as a PDF today';
+        topNote.textContent = '1 page, captions printed over each other';
+      }, steps.length * STEP + 400);
+      setTimeout(function () {
+        playing = false;
+        setTimeout(function () { reset(); seen = 0; lastTick = Date.now(); tick(); }, HOLD);
+      }, steps.length * STEP);
+    }
+    function tick() {
+      clearTimeout(timer);
+      if (playing || !visible || document.hidden) return;
+      var now = Date.now();
+      seen += now - lastTick;
+      lastTick = now;
+      if (seen >= DELAY) { play(); return; }
+      timer = setTimeout(tick, 250);
+    }
+    reset();
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      lastTick = Date.now();
+      tick();
+    }, { threshold: 0.6 }).observe(box);
+    document.addEventListener('visibilitychange', function () { lastTick = Date.now(); tick(); });
+  })();
+
+  /* ---------- the tool ---------- */
+  var current = null;   // { name, buffer }
+  var last = null;      // { name, result, pdf }
+  var running = false;
+  var making = false;
+  var skipped = {};     // slide number -> true when the user wants it left alone
+  var pickable = [];
+  function skipKey() { return Object.keys(skipped).sort().join(','); }
+
+  function mode() { return $('mode-every').checked ? 'every' : 'smart'; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function showError(msg) {
+    var el = $('error');
+    if (!msg) { el.hidden = true; el.textContent = ''; return; }
+    el.textContent = msg; el.hidden = false;
+  }
+  function setStatus(text) { $('save-status').textContent = text || ''; }
+  function setMeter(share) {
+    var m = $('meter');
+    if (share == null) { m.hidden = true; return; }
+    m.hidden = false;
+    $('meter-bar').style.width = Math.round(share * 100) + '%';
+  }
+
+  function render(name, r) {
+    $('r-title').textContent = r.changed ? 'Your deck, step by step' : (r.skipped ? 'Nothing changed' : 'Nothing to fix');
+    $('r-file').textContent = name;
+    $('r-in').textContent = r.slidesIn;
+    $('r-out').textContent = r.slidesOut;
+    var fixed = r.slides.filter(function (s) { return s.status === 'split' || s.status === 'cleaned'; }).length;
+    $('r-fixed').textContent = fixed;
+    $('r-fixed-label').textContent = r.mode === 'smart' ? 'slides that were losing content' : 'animated slides split';
+
+    var verdict;
+    if (!r.animated) {
+      verdict = 'This deck has no click animations, so nothing gets covered. You can still download it as a PDF.';
+    } else if (!r.changed && r.skipped) {
+      verdict = 'You chose to leave every animated slide as it is, so nothing was changed.';
+    } else if (!r.changed) {
+      verdict = r.mode === 'smart'
+        ? 'This deck is animated, but no step covers or removes anything, so one page per slide already shows everything. Choose Every click if you still want one page per click.'
+        : 'The animations in this deck do not change what is visible, so there was nothing to split.';
+    } else if (r.mode === 'smart') {
+      verdict = plural(fixed, 'slide') + ' would have lost content in a PDF. ' + (r.pagesAdded > 0 ? plural(r.pagesAdded, 'page') + ' added so every step can be read.' : 'Covering shapes were removed so everything can be read.');
+    } else {
+      verdict = 'One page for every click: ' + plural(r.pagesAdded, 'page') + ' added across ' + plural(fixed, 'animated slide') + '.';
+    }
+    if (r.changed && r.skipped) verdict += ' ' + plural(r.skipped, 'slide') + ' left alone at your request.';
+    $('r-verdict').textContent = verdict;
+
+    var body = $('r-rows');
+    body.textContent = '';
+    var rows = r.slides.filter(function (s) { return s.status !== 'plain'; });
+    var canPick = [];
+    rows.forEach(function (s) {
+      var tr = document.createElement('tr');
+      function td(text, cls) { var c = document.createElement('td'); if (cls) c.className = cls; c.textContent = text; tr.appendChild(c); return c; }
+      var pick = td('');
+      if (s.status !== 'kept') {
+        canPick.push(s.index);
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.id = 'pick-' + s.index;
+        box.checked = s.status !== 'skipped';
+        box.setAttribute('aria-label', 'Split slide ' + s.index);
+        box.addEventListener('change', function () {
+          if (box.checked) delete skipped[s.index]; else skipped[s.index] = true;
+          run(false);
+        });
+        pick.appendChild(box);
+      }
+      td(String(s.index), 'n');
+      td(s.title || 'Untitled slide');
+      td(String(s.clicks), 'n');
+      td(String(s.pages), 'n');
+      var pill = document.createElement('span');
+      pill.className = 'pill ' + (s.status === 'split' ? 'split' : s.status === 'cleaned' ? 'cleaned' : s.status === 'skipped' ? 'skipped' : 'kept');
+      pill.textContent = s.status === 'split' ? 'Split into ' + s.pages + ' pages'
+        : s.status === 'cleaned' ? 'Covering shape removed'
+        : s.status === 'skipped' ? 'Left alone (would be ' + plural(s.would, 'page') + ')'
+        : 'Left as 1 page';
+      td('').appendChild(pill);
+      body.appendChild(tr);
+    });
+    pickable = canPick;
+    $('pickline').hidden = canPick.length === 0;
+    $('r-rows-box').hidden = rows.length === 0;
+
+    var notes = [];
+    if (r.motion) notes.push(plural(r.motion, 'motion path'));
+    if (r.emphasis) notes.push(plural(r.emphasis, 'emphasis effect'));
+    if (r.triggers) notes.push(plural(r.triggers, 'click-on-a-shape animation'));
+    var hu = $('r-headsup');
+    if (notes.length) {
+      hu.textContent = 'This deck also uses ' + notes.join(', ') + '. Those are not replayed yet: the shapes involved stay where the editor shows them.';
+      hu.hidden = false;
+    } else { hu.hidden = true; }
+
+    $('pptx-choice').hidden = !r.changed;
+    setStatus('');
+    setMeter(null);
+    $('result').hidden = false;
+  }
+
+  var wantScroll = false;
+  async function run(scroll) {
+    if (scroll) wantScroll = true;
+    if (!current || making) return;
+    if (running) return;   // the finishing run notices the change and starts again
+    if (!window.JSZip || !window.SlideSteps) {
+      showError('A script this page needs did not load. Check your connection and reload the page.');
+      return;
+    }
+    var job = current;
+    var jobMode = mode();
+    var jobSkip = skipKey();
+    running = true;
+    showError('');
+    $('busy').hidden = false;
+    $('busy').textContent = 'Reading your slides…';
+    var stale = false;
+    try {
+      var result = await SlideSteps.splitDeck(job.buffer, {
+        mode: jobMode,
+        skip: Object.keys(skipped).map(Number),
+        onProgress: function (done, total) { $('busy').textContent = 'Reading slide ' + Math.min(done + 1, total) + ' of ' + total + '…'; }
+      });
+      stale = job !== current || jobMode !== mode() || jobSkip !== skipKey();
+      if (!stale) {
+        last = { name: job.name, result: result, pdf: null };
+        render(job.name, result.report);
+        if (wantScroll) $('result').scrollIntoView({ block: 'start' });
+        wantScroll = false;
+      }
+    } catch (e) {
+      stale = job !== current || jobMode !== mode() || jobSkip !== skipKey();
+      if (!stale) {
+        last = null;
+        $('result').hidden = true;
+        wantScroll = false;
+        showError(e && e.userMessage ? e.userMessage : 'Something went wrong while reading this file. If it opens normally in PowerPoint, save a fresh copy there and try again.');
+      }
+    } finally {
+      running = false;
+      $('busy').hidden = true;
+    }
+    if (stale) run(false);
+  }
+
+  function takeFile(file) {
+    if (!file || making) return;
+    if (/\.ppt$/i.test(file.name)) {
+      showError('That is an older .ppt file. Open it in PowerPoint, choose File, Save As, PowerPoint Presentation (.pptx), then drop the new file here.');
+      return;
+    }
+    if (/\.key$/i.test(file.name)) {
+      showError('That is a Keynote file. In Keynote, choose File, Export To, PowerPoint, then drop the .pptx here.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      skipped = {};
+      current = { name: file.name, buffer: reader.result };
+      run(true);
+    };
+    reader.onerror = function () { showError('Your browser could not read that file. Try choosing it again.'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  $('file').addEventListener('change', function (e) {
+    takeFile(e.target.files && e.target.files[0]);
+    e.target.value = '';
+  });
+  var drop = $('drop');
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(function (ev) {
+    drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); });
+  });
+  drop.addEventListener('drop', function (e) {
+    takeFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+  });
+  // a file dropped outside the box should not navigate away from the page
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); });
+
+  $('mode-smart').addEventListener('change', function () { run(false); });
+  $('mode-every').addEventListener('change', function () { run(false); });
+
+  $('pick-all').addEventListener('click', function () { skipped = {}; run(false); });
+  $('pick-none').addEventListener('click', function () { skipped = {}; pickable.forEach(function (n) { skipped[n] = true; }); run(false); });
+
+  /* ---------- downloads ---------- */
+  function outName(ext) {
+    var m = /^(.*?)(\.(pptx|pptm|ppsx))?$/i.exec(last.name);
+    return (m[1] || 'deck') + '-steps' + (ext || (m[2] || '.pptx').toLowerCase());
+  }
+
+  async function saveBlob(filename, blob) {
+
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 20000);
+    setStatus('Downloading ' + filename);
+  }
+
+  function lock(on) {
+    making = on;
+    $('save-pdf').disabled = on;
+    $('save-pptx').disabled = on;
+    $('mode-smart').disabled = on;
+    $('mode-every').disabled = on;
+    $('file').disabled = on;
+  }
+
+  $('save-pptx').addEventListener('click', function () {
+    if (!last || making) return;
+    saveBlob(outName(), new Blob([last.result.data], { type: last.result.mime }));
+  });
+
+  $('save-pdf').addEventListener('click', async function () {
+    if (!last || making) return;
+    var job = last;
+    if (job.pdf) { saveBlob(outName('.pdf'), job.pdf); return; }
+    if (!window.SlideStepsPdf) { setStatus('This browser cannot make the PDF. Download the PowerPoint file instead.'); return; }
+    lock(true);
+    setMeter(0);
+    try {
+      var made = await SlideStepsPdf.makePdf(job.result.data, {
+        title: job.name.replace(/\.[^.]+$/, ''),
+        onProgress: function (p) {
+          if (p.phase === 'load') setStatus('Getting ready to draw…');
+          else if (p.phase === 'open') setStatus('Opening the pages…');
+          else if (p.phase === 'draw') { setStatus('Drawing page ' + p.page + ' of ' + p.pages + '…'); setMeter((p.page - 1) / p.pages); }
+          else if (p.phase === 'write') { setStatus('Putting the PDF together…'); setMeter(1); }
+        }
+      });
+      job.pdf = made.blob;
+      setMeter(null);
+      lock(false);
+      await saveBlob(outName('.pdf'), made.blob);
+    } catch (e) {
+      setMeter(null);
+      setStatus(e && e.userMessage ? e.userMessage : 'The PDF could not be made in this browser. Download the PowerPoint file instead and save it as a PDF from PowerPoint, Google Slides or Keynote.');
+    } finally {
+      lock(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
