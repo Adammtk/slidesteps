@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://adammtk.github.io/slidesteps/sitemap.xml
