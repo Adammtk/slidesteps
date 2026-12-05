@@ -189,6 +189,7 @@ details { border-bottom: 1px solid var(--rule); padding: 12px 0; }
 summary { cursor: pointer; font-weight: 500; }
 details p { margin-top: 6px; color: var(--soft); }
 .small { font-size: 14px; color: var(--soft); }
+.back { margin-top: 8px; font-size: 15px; }
 
 footer { margin-top: 80px; border-top: 1px solid var(--rule); padding: 22px 0 40px; font-size: 14px; color: var(--soft); display: flex; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; }
 
@@ -213,15 +214,16 @@ footer { margin-top: 80px; border-top: 1px solid var(--rule); padding: 22px 0 40
 </head>
 
 <body>
+<script>(function(){var m={"what-it-handles":"what-it-handles.html","questions":"questions.html","privacy":"privacy.html"};var h=location.hash.slice(1);if(m[h])location.replace(m[h]);})();</script>
 <div class="wrap">
 
 <header class="top">
-  <span class="brand"><a class="mark" href="#convert">SlideSteps<small>v0.3</small></a><span class="by">a small tool by Adam Motlak</span></span>
+  <span class="brand"><a class="mark" href="./">SlideSteps<small>v0.3</small></a><span class="by">a small tool by Adam Motlak</span></span>
   <nav class="tabs" aria-label="Pages">
-    <a href="#convert" data-tab="convert">Convert</a>
-    <a href="#what-it-handles" data-tab="handles">What it handles</a>
-    <a href="#questions" data-tab="questions">Questions</a>
-    <a href="#privacy" data-tab="privacy">Privacy</a>
+    <a href="./" data-tab="convert" aria-current="page">Convert</a>
+    <a href="what-it-handles.html" data-tab="handles">What it handles</a>
+    <a href="questions.html" data-tab="questions">Questions</a>
+    <a href="privacy.html" data-tab="privacy">Privacy</a>
   </nav>
 </header>
 
@@ -355,77 +357,8 @@ footer { margin-top: 80px; border-top: 1px solid var(--rule); padding: 22px 0 40
 
 </div>
 
-<!-- ===================== What it handles ===================== -->
-<section class="page" data-view="handles" hidden>
-  <h1>What it handles</h1>
-  <p class="intro-text">SlideSteps follows the animations that make things appear and disappear, since those are what get covered up in a PDF.</p>
-  <div class="two">
-    <div>
-      <h2>Works today</h2>
-      <ul>
-        <li>Shapes, pictures, tables and groups that appear or disappear</li>
-        <li>Text that builds one paragraph at a time</li>
-        <li>Hide on next click</li>
-        <li>Animations that start on their own when the slide opens</li>
-        <li>Speaker notes, kept on the first page of each split slide</li>
-      </ul>
-    </div>
-    <div>
-      <h2>Not replayed yet</h2>
-      <ul>
-        <li>Motion paths: shapes stay where the editor shows them</li>
-        <li>Emphasis effects such as colour or size changes</li>
-        <li>Animations that wait for a click on a specific shape</li>
-        <li>Charts and SmartArt that build piece by piece appear whole</li>
-        <li>Older .ppt files: save them as .pptx first</li>
-      </ul>
-    </div>
-    <div>
-      <h2>About the PDF</h2>
-      <ul>
-        <li>Each page is a picture of the slide, 1920 pixels wide</li>
-        <li>Fonts your computer doesn't have are swapped for similar ones</li>
-        <li>Text alignment and line breaks can differ slightly from PowerPoint</li>
-        <li>Text can't be selected or searched</li>
-        <li>Unusual effects, such as 3D, may be drawn more simply</li>
-      </ul>
-    </div>
-    <div>
-      <h2>About the .pptx</h2>
-      <ul>
-        <li>Nothing is redrawn: fonts, pictures and layout are untouched</li>
-        <li>Every page is a normal slide you can edit or delete</li>
-        <li>Slides after a split move down, so automatic slide numbers on later pages go up</li>
-      </ul>
-    </div>
-  </div>
-</section>
 
-<!-- ===================== Questions ===================== -->
-<section class="page" data-view="questions" hidden>
-  <h1>Questions</h1>
-  <div class="qa">
-    <details><summary>Is my presentation uploaded anywhere?</summary><p>No. The file is opened and rewritten by code running in your browser tab. It never leaves your computer, so it's fine for decks you aren't allowed to share.</p></details>
-    <details><summary>Should I download the PDF or the .pptx?</summary><p>The PDF is quickest: one click and it's ready to share. Your browser draws the pages, so a font it doesn't have gets swapped and a line can break differently. If the pages must match PowerPoint exactly, or you want selectable text, download the .pptx and export the PDF from PowerPoint, Google Slides or Keynote.</p></details>
-    <details><summary>What's the difference between the two page options?</summary><p>One per click gives a page for every click, like stepping through the slide show. Only where needed adds a page only when a later step would cover or remove something you could read before, so a slide with five bullets building in stays one page.</p></details>
-    <details><summary>Can I choose which slides get split?</summary><p>Yes. After your deck is read, each slide that would change has a tick box. Untick one and it's left exactly as it was.</p></details>
-    <details><summary>Does it change my original file?</summary><p>No. You download new files ending in -steps. Your original stays as it was.</p></details>
-    <details><summary>Which files work?</summary><p>.pptx files from PowerPoint. Files exported as .pptx from Keynote or Google Slides use the same format, though they've had less testing. Password-protected files and the older .ppt format need to be saved as a regular .pptx first.</p></details>
-    <details><summary>Can I still edit the result?</summary><p>The .pptx, yes: every page is a normal slide. The PDF is made of page pictures and can't be edited.</p></details>
-    <details><summary>Why does the PDF take a moment?</summary><p>Each page is drawn and saved one at a time on your computer. A typical deck takes a few seconds; very large decks can take a minute.</p></details>
-    <details><summary>It got my deck wrong. What now?</summary><p>Please <a href="https://github.com/Adammtk/slidesteps/issues">open an issue on GitHub</a> and describe what happened. A small example deck helps a lot.</p></details>
-  </div>
-</section>
 
-<!-- ===================== Privacy ===================== -->
-<section class="page" data-view="privacy" hidden>
-  <h1>Privacy</h1>
-  <div class="prose">
-    <p>Your presentations stay on your computer. SlideSteps reads them, rewrites them and draws the PDF inside your browser. There is no server that receives files.</p>
-    <p>The page loads its fonts from Google Fonts and its open-source scripts from the cdnjs and jsDelivr networks. Those services see a normal web request, including your IP address, as with any site that uses them. They never receive your file.</p>
-    <p class="small">Open-source software used: JSZip (MIT licence) to open and save .pptx files, and pptx-renderer by aiden0z (Apache 2.0 licence) to draw slides for the PDF.</p>
-  </div>
-</section>
 
 </main>
 
